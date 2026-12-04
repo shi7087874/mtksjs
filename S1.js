@@ -429,5 +429,6 @@ const INJECT_SCRIPT_CONTENT = `
 })();
 
 console.log("点击按钮打开网页B");
+alert("加载完成");
 //568行修改延迟运行时间 }, 2000); // <-1000=1秒              554行修改正确答案颜色#003366    span.style.color = "#003366"; 
 })();
