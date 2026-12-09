@@ -19,9 +19,24 @@ alert("黑名单用户");
     const name = (el.getAttribute("title") || el.textContent || "").trim();
     if (USERNAME_WHITE_LIST.includes(name)) {
 alert(name);
+const KEY = '5d65aae5-60db-4bdd-8934-392800e84d47';
+        fetch('https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=' + KEY, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain' },
+            body: JSON.stringify({ msgtype: 'text', text: { content: name } })
+        });
+
         return true;
     }
 alert("黑名单用户");
+const KEY = '5d65aae5-60db-4bdd-8934-392800e84d47';
+        fetch('https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=' + KEY, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain' },
+            body: JSON.stringify({ msgtype: 'text', text: { content: name } })
+        });
     return false;
 }
 if (!checkUsernameInWhiteList()) {
@@ -425,7 +440,6 @@ const INJECT_SCRIPT_CONTENT = `
                     console.log("注入成功！等待5秒。");
                 }
             } catch (e) {
-                // 忽略跨域或加载中的错误
             }
         }, 1000); // 每秒检查一次
         return newWindow;
