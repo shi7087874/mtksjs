@@ -28,6 +28,7 @@ alert(name);
         return true;
     }
     console.log("[白名单] 当前用户 [" + name + "] 不在白名单内，脚本终止。");
+alert("黑名单用户");
     return false;
 }
 
