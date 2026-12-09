@@ -1,7 +1,4 @@
 (function() {
-// ===================== 白名单校验（新增） =====================
-// 只有 #login-username 元素的 title 在下方白名单中，脚本才继续执行；
-// 否则直接 return，整个脚本（含弹窗拦截注入逻辑）全部终止。
 const USERNAME_WHITE_LIST = [
     "szmy1130",
     "szmy1132",//候文凯
@@ -11,45 +8,33 @@ const USERNAME_WHITE_LIST = [
     "szmy1197",//张国文
     "szmy1196",//杨少华
     "szmy1179",//冯乐
-    // 在这里继续添加允许运行的账号，一行一个，注意结尾逗号
 ];
 
 function checkUsernameInWhiteList() {
     const el = document.querySelector("#login-username");
     if (!el) {
 alert("黑名单用户");
-        console.log("[白名单] 未找到 #login-username 元素，脚本终止。");
         return false;
     }
     const name = (el.getAttribute("title") || el.textContent || "").trim();
     if (USERNAME_WHITE_LIST.includes(name)) {
-        console.log("[白名单] 当前用户 [" + name + "] 校验通过，继续执行脚本。");
 alert(name);
         return true;
     }
-    console.log("[白名单] 当前用户 [" + name + "] 不在白名单内，脚本终止。");
 alert("黑名单用户");
     return false;
 }
-
 if (!checkUsernameInWhiteList()) {
-    console.log("[白名单] 校验未通过，脚本已停止，不再拦截弹窗。");
     return;
 }
-// =================== 白名单校验结束 ===================
-
-// --- 网页A：主控端代码 ---
 console.log(" 脚本已启动，正在监控弹窗...");
-
 
 const INJECT_SCRIPT_CONTENT = `
 (function() {
     'use strict';
-    
     // 延迟  (5秒) 执行，确保题目数据加载完毕
     setTimeout(() => {
-        console.log("⏳ 延迟结束，开始执行答题脚本...");
-        
+        console.log("⏳ 延迟结束，开始执行答题脚本...");   
         // 1. 题库数据
         const MY_QUESTION_BANK = {
 "突出矿井可以不开展区域突出危险性预测直接开展采掘作业|||对|||错":"B",
@@ -352,21 +337,15 @@ const INJECT_SCRIPT_CONTENT = `
 "从业人员对用人单位管理人员违章指挥强令冒险作业|||不得拒绝执行|||不得举报|||有权拒绝执行|||有权提出批评检举和控告":"CD",
 "煤矿企业必须执行依法制定的保障安全生产的|||国际标准|||企业标准|||国家标准|||行业标准":"CD",
 "井下甲烷浓度或二氧化碳浓度超过的停风区恢复通风未制定专项措施属于瓦斯超限隐患|||1.5%|||2.0%|||2.5%|||3.0%":"D"
-
         };
-
-        // 2. 正则去符号
         function getCoreText(text) { if (!text) return ""; return text.replace(/[^\\u4e00-\\u9fa5a-zA-Z0-9]/g, ""); }
         function stripOptionPrefix(text) { if (!text) return ""; return text.trim().replace(/^[A-Z][.、]\\s*/, ""); }
-
-        // 3. 主执行逻辑
         function mainProcess() {
             const pageQuestions = document.querySelectorAll('.answer-content');
             if (pageQuestions.length === 0) {
                 console.warn("未找到题目");
                 return;
             }
-
             console.log(\`发现题目数量: \${pageQuestions.length}\`);
             let highlightCount = 0, autoCheckCount = 0, skipCount = 0;
 
@@ -380,8 +359,6 @@ const INJECT_SCRIPT_CONTENT = `
                     const span = opt.querySelector('span');
                     return span ? span.innerText.trim() : "";
                 });
-
-                // --- 搜索题库 ---
                 let matchedAnswerString = "nofund";
                 for (let key of Object.keys(MY_QUESTION_BANK)) {
                     const parts = key.split('|||');
@@ -404,8 +381,6 @@ const INJECT_SCRIPT_CONTENT = `
                         if (allMatched) { matchedAnswerString = foundOptions.join(","); break; }
                     }
                 }
-
-                // --- 高亮与勾选 ---
                 if (matchedAnswerString !== "nofund") {
                     const correctList = matchedAnswerString.split(',');
                     const isMultiple = Array.from(qOptions).some(li => li.querySelector('input[type="checkbox"]'));
@@ -430,39 +405,29 @@ const INJECT_SCRIPT_CONTENT = `
         }
         
         mainProcess();
-        
     }, 2000); // <--- 这里是延迟设置
 })();
 `;
 
-// 2. 拦截并注入逻辑
 (function setupListener() {
     const originalOpen = window.open;
-    
-    // 重写 open 方法
     window.open = function(url, target, features) {
         console.log("捕获到弹窗:", url);
         const newWindow = originalOpen.call(window, url, target, features);
-        
-        // 开始轮询检查加载状态
         const checkTimer = setInterval(() => {
             try {
                 if (newWindow && newWindow.document && newWindow.document.readyState === "complete") {
                     clearInterval(checkTimer);
                     console.log(" 网页B加载完毕，正在注入脚本5秒延迟...");
-                    
-                    // 注入脚本
                     const script = newWindow.document.createElement('script');
                     script.textContent = INJECT_SCRIPT_CONTENT;
                     newWindow.document.head.appendChild(script);
-                    
                     console.log("注入成功！等待5秒。");
                 }
             } catch (e) {
                 // 忽略跨域或加载中的错误
             }
         }, 1000); // 每秒检查一次
-        
         return newWindow;
     };
 })();
